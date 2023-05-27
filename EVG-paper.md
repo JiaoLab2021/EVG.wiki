@@ -206,6 +206,7 @@ Running [PanGenie][PanGenie_url] requires only one simple command. However, as [
 gunzip input.vcf.gz
 gunzip read.1.fq.gz
 gunzip read.2.fq.gz
+cat read.1.fq read.2.fq > out.fq
 # PanGenie
 PanGenie -s out -i out.fq -r refgenome.fa -v out.vcf -t 10 -j 10 -o out
 ```
