@@ -56,7 +56,7 @@ vg call -t 10 -s out out.xg -k out.pack -r out.snarls 1>out.vcf
 
 ## VG Giraffe
 
-To begin, the initial step involves building a genome graph and creating index:
+Similar to `VG MAP`, the initial step involves building a genome graph and creating index:
 
 ```shell
 # vg autoindex
@@ -70,6 +70,35 @@ Next, the sequencing reads are aligned to the graph:
 ```shell
 # vg giraffe
 vg giraffe -t 10 -x out.xg -Z out.giraffe.gbz -m out.min -d out.dist -f read.1.fq.gz -f read.2.fq.gz 1>out.gam
+```
+
+Finally, genotyping the variants in the graph using the `out.gam` file:
+
+```shell
+# vg pack
+vg pack -t 10 -x out.xg -g out.gam -o out.pack
+# vg call
+vg call -t 10 -s out out.xg -k out.pack -r out.snarls 1>out.vcf
+```
+
+## GraphAligner
+
+Similar to `VG MAP`, the initial step involves building a genome graph and creating index:
+
+```shell
+# vg autoindex
+vg construct -t 10 -r refgenome.fa -v input.vcf.gz 1>out.vg
+# vg index
+vg index -t 10 -x out.xg out.vg
+# vg snarls
+vg snarls -t 10 out.xg 1>out.snarls
+```
+
+Next, the sequencing reads are aligned to the graph:
+
+```shell
+# GraphAligner
+GraphAligner -t 10 -g out.vg -x vg -f read.1.fq.gz -f read.2.fq.gz -a out.gam
 ```
 
 Finally, genotyping the variants in the graph using the `out.gam` file:
