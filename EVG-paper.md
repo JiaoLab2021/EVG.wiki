@@ -86,7 +86,7 @@ vg call -t 10 -s out out.xg -k out.pack -r out.snarls 1>out.vcf
 Similar to `VG MAP`, the initial step involves building a genome graph and creating index:
 
 ```shell
-# vg autoindex
+# vg construct
 vg construct -t 10 -r refgenome.fa -v input.vcf.gz 1>out.vg
 # vg index
 vg index -t 10 -x out.xg out.vg
@@ -109,3 +109,7 @@ vg pack -t 10 -x out.xg -g out.gam -o out.pack
 # vg call
 vg call -t 10 -s out out.xg -k out.pack -r out.snarls 1>out.vcf
 ```
+
+## Paragraph
+
+The required input files for Paragraph include a reference genome, a VCF file, and a configuration file that specifies the path path to BAM file. The configuration file format is specified below:
