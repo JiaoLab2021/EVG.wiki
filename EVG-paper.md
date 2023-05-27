@@ -11,12 +11,12 @@ Welcome to the wiki page that provides comprehensive details on the code utilize
 [Gramtools_url]: https://github.com/iqbal-lab-org/gramtools
 [BWA_url]: https://github.com/lh3/bwa
 
-## Input files
+## Data
 
-The data utilized in EVG is described in article. Now, let us assume the following filenames for the input files:
+The data utilized in EVG is described in the article. For convenience, let's assume the following file names for the input:
 * `read.1.fq.gz` and `read.2.fq.gz`
 * `refgenome.fa`
-* `input.vcf`
+* `input.vcf.gz`
 
 ## BWA MEM
 
@@ -27,3 +27,56 @@ Our initial step involved using [BWA][BWA_url] to map the second-generation data
 bwa mem -R '@RG\tID:foo\tSM:bar\tLB:library1' -t 10 refgenome.fa read.1.fq.gz read.2.fq.gz | samtools view -b -S | samtools sort --write-index -@ 8 -o out.bam
 ```
 
+## VG MAP
+
+To begin, the initial step involves building a genome graph and creating index:
+
+```shell
+# vg autoindex
+vg autoindex -T ./temp/ -M 50G -t 10 -R XG --workflow map -r refgenome.fa -v input.vcf.gz -p out
+# vg snarls
+vg snarls -t 10 out.xg 1>out.snarls
+```
+
+Next, the sequencing reads are aligned to the graph:
+
+```shell
+# vg map
+vg map -t 10 -g out.gcsa -x out.xg -f read.1.fq.gz -f read.2.fq.gz 1>out.gam
+```
+
+Finally, genotyping the variants in the graph using the `out.gam` file:
+
+```shell
+# vg pack
+vg pack -t 10 -x out.xg -g out.gam -o out.pack
+# vg call
+vg call -t 10 -s out out.xg -k out.pack -r out.snarls 1>out.vcf
+```
+
+## VG Giraffe
+
+To begin, the initial step involves building a genome graph and creating index:
+
+```shell
+# vg autoindex
+vg autoindex -T ./temp/ -M 50G -t 10 -R XG --workflow giraffe -r refgenome.fa -v input.vcf.gz -p out
+# vg snarls
+vg snarls -t 10 out.xg 1>out.snarls
+```
+
+Next, the sequencing reads are aligned to the graph:
+
+```shell
+# vg giraffe
+vg giraffe -t 10 -x out.xg -Z out.giraffe.gbz -m out.min -d out.dist -f read.1.fq.gz -f read.2.fq.gz 1>out.gam
+```
+
+Finally, genotyping the variants in the graph using the `out.gam` file:
+
+```shell
+# vg pack
+vg pack -t 10 -x out.xg -g out.gam -o out.pack
+# vg call
+vg call -t 10 -s out out.xg -k out.pack -r out.snarls 1>out.vcf
+```
