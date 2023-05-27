@@ -10,7 +10,6 @@ Welcome to the wiki page that provides comprehensive details on the code utilize
 [PanGenie_url]: https://github.com/eblerjana/pangenie
 [Gramtools_url]: https://github.com/iqbal-lab-org/gramtools
 
-### BWA MEM
----
-<hr style="border: none; border-top: 1px solid black;">
-The data utilized in this study is described in the accompanying article. Our initial step involved using bwa to compare the second-generation data with the reference genome, consequently producing bam files for downstream analysis with Paragraph, BayesTyper, and GraphTyper2.
+## BWA MEM
+
+The data utilized in this study is described in the accompanying article. Our initial step involved using bwa to compare the second-generation data with the reference genome, consequently producing bam files for downstream analysis with [Paragraph][Paragraph_url], [BayesTyper][BayesTyper_url] and [GraphTyper2][GraphTyper2_url].
