@@ -195,3 +195,32 @@ for i in $(ls | grep 'bayestyper_unit_'); do
 	bayesTyper genotype -v $i/variant_clusters.bin -c bayestyper_cluster_data -s sample.tsv -g refgenome.fa -o $i/bayestyper -z -p 10 --noise-genotyping
 done
 ```
+
+## PanGenie
+
+Running [PanGenie][PanGenie_url] requires only one simple command. However, as [PanGenie][PanGenie_url] cannot recognize compressed files, the first step is to decompress the input file before genotyping.
+
+```shell
+# decompress
+gunzip input.vcf.gz
+gunzip read.1.fq.gz
+gunzip read.2.fq.gz
+# PanGenie
+PanGenie -s out -i out.fq -r refgenome.fa -v out.vcf -t 10 -j 10 -o out
+```
+
+## Gramtools
+
+The first step in running [Gramtools][Gramtools_url] is to build a genome graph.
+
+```shell
+# gramtools build
+gramtools build --max_threads 10 -o ./build --ref refgenome.fa --vcf input.vcf.gz --force --debug
+```
+
+After which, you can perform genotyping using the following command:
+
+```shell
+# gramtools genotype
+gramtools genotype --max_threads 10 --debug --force --sample_id out -i build --ploidy diploid -o out --reads read.1.fq.gz read.2.fq.gz
+```
