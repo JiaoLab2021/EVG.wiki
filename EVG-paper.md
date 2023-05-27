@@ -112,4 +112,9 @@ vg call -t 10 -s out out.xg -k out.pack -r out.snarls 1>out.vcf
 
 ## Paragraph
 
-The required input files for Paragraph include a reference genome, a VCF file, and a configuration file that specifies the path path to BAM file. The configuration file format is specified below:
+The required input files for [Paragraph][Paragraph_url] include a reference genome, a VCF file, and a configuration file that specifies the path path to BAM file. The configuration file format is specified below:
+
+```shell
+id      path      depth     read length
+out     out.bam   30        150
+```
