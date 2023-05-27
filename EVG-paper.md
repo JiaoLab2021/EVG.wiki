@@ -9,7 +9,21 @@ Welcome to the wiki page that provides comprehensive details on the code utilize
 [GraphTyper2_url]: https://github.com/DecodeGenetics/graphtyper
 [PanGenie_url]: https://github.com/eblerjana/pangenie
 [Gramtools_url]: https://github.com/iqbal-lab-org/gramtools
+[BWA_url]: https://github.com/lh3/bwa
+
+## Input files
+
+The data utilized in EVG is described in article. Now, let us assume the following filenames for the input files:
+* `read.1.fq.gz` and `read.2.fq.gz`
+* `refgenome.fa`
+* `input.vcf`
 
 ## BWA MEM
 
-The data utilized in this study is described in the accompanying article. Our initial step involved using bwa to compare the second-generation data with the reference genome, consequently producing bam files for downstream analysis with [Paragraph][Paragraph_url], [BayesTyper][BayesTyper_url] and [GraphTyper2][GraphTyper2_url].
+Our initial step involved using [BWA][BWA_url] to map the second-generation data with the reference genome, consequently producing BAM file for downstream analysis with [Paragraph][Paragraph_url], [BayesTyper][BayesTyper_url] and [GraphTyper2][GraphTyper2_url].
+
+```shell
+# get the BAM file
+bwa mem -R '@RG\tID:foo\tSM:bar\tLB:library1' -t 10 refgenome.fa read.1.fq.gz read.2.fq.gz | samtools view -b -S | samtools sort --write-index -@ 8 -o out.bam
+```
+
