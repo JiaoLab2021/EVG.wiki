@@ -15,7 +15,8 @@ Welcome to the wiki page that provides comprehensive details on the code utilize
 ## Data
 
 The data utilized in EVG is described in the article. For convenience, let's assume the following file names for the input:
-* `read.1.fq.gz` and `read.2.fq.gz`
+* `read.1.fq.gz`
+* `read.2.fq.gz`
 * `refgenome.fa`
 * `input.vcf.gz`
 
