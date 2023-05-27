@@ -10,6 +10,7 @@ Welcome to the wiki page that provides comprehensive details on the code utilize
 [PanGenie_url]: https://github.com/eblerjana/pangenie
 [Gramtools_url]: https://github.com/iqbal-lab-org/gramtools
 [BWA_url]: https://github.com/lh3/bwa
+[KMC_url]:https://github.com/refresh-bio/KMC
 
 ## Data
 
@@ -115,6 +116,82 @@ vg call -t 10 -s out out.xg -k out.pack -r out.snarls 1>out.vcf
 The required input files for [Paragraph][Paragraph_url] include a reference genome, a VCF file, and a configuration file that specifies the path path to BAM file. The configuration file format is specified below:
 
 ```shell
+# sample.txt
 id      path      depth     read length
 out     out.bam   30        150
+```
+
+To genotype the variants, execute the command provided below:
+
+```shell
+# genotyping
+multigrmpy.py -i input.vcf.gz -m sample.txt -r refgenome.fa --threads 10 -M 600 -o out
+```
+
+## GraphTyper2
+
+To run [GraphTyper2][GraphTyper2_url], you will need to provide the following input files: a reference genome, a VCF file, a BAM file, coverage files for the BAM, and region files specifying the regions to be genotyped.
+
+The BAM coverage file can be generated using the following command:
+
+```shell
+# samtools
+samtools idxstats out.bam | head -n -1 | awk '{sum+=$3+$4; ref+=$2} END{print sum/ref}' 1>out.cov
+```
+
+The region file should follow this format:
+
+```shell
+# region.txt
+chr1:1-30200790
+chr2:1-45040766
+...
+```
+
+To genotype the variants, execute the command provided below:
+
+```shell
+# genotyping
+graphtyper genotype_sv refgenome.fa input.vcf.gz --sam=out.bam --region_file=region.txt --output=out --avg_cov_by_readlen=out.cov
+```
+
+## BayesTyper
+
+To run [BayesTyper][BayesTyper_url], you will need to provide the following input files: a reference genome, a VCF file, a BAM file, and sample file hat specifies the prefix used by [bayesTyperTools' makeBloom tool][BayesTyper_url].
+
+The sample file should follow this format:
+
+```shell
+# sample.tsv
+out F out.bam
+```
+
+Before running [BayesTyper][BayesTyper_url], it is necessary to use [KMC][KMC_url] to count the k-mers in the BAM file.
+
+```shell
+# KMC
+kmc -k55 -ci1 -t1 -fbam out.bam out.bam out.bam
+```
+
+Based on the generated k-mers, use [bayesTyperTools makeBloom][BayesTyper_url] to construct a read Bloom filter.
+
+```shell
+# bayesTyperTools makeBloom
+bayesTyperTools makeBloom -k out.bam -p 10
+```
+
+Then, use [bayesTyper cluster][BayesTyper_url] for variants clustering.
+
+```shell
+# bayesTyper cluster
+bayesTyper cluster -v input.vcf.gz -s sample.tsv -g refgenome.fa -p 10
+```
+
+Finally, use [bayesTyper cluster][BayesTyper_url] for genotyping.
+
+```shell
+# bayesTyper cluster
+for i in $(ls | grep 'bayestyper_unit_'); do
+	bayesTyper genotype -v $i/variant_clusters.bin -c bayestyper_cluster_data -s sample.tsv -g refgenome.fa -o $i/bayestyper -z -p 10 --noise-genotyping
+done
 ```
