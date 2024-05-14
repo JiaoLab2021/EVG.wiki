@@ -27,7 +27,7 @@ graphvcf convert -r refgenome.fa -v population.vcf.gz -o population.c.vcf.gz 2>l
 The `graphvcf merge` function can merge the results from multiple genome graph software into a high-confidence genotyping result:
 
 ```shell
-graphvcf merge --Paragraph paragraph.vcf.gz --GraphTyper2 graphtyper.vcf.gz --BayesTyper bayestyper.vcf.gz --VG-MAP vg-map.vcf.gz --VG-Giraffe vg-giraffe.vcf.gz --GraphAligner graphaligner.vcf.gz --PanGenie pangenie.vcf.gz -n sample -o sample.vcf.gz 2>log.txt &
+graphvcf merge -v convert/convert.youFileName.vcf.gz --Paragraph paragraph.vcf.gz --GraphTyper2 graphtyper.vcf.gz --BayesTyper bayestyper.vcf.gz --VG-MAP vg-map.vcf.gz --VG-Giraffe vg-giraffe.vcf.gz --GraphAligner graphaligner.vcf.gz --PanGenie pangenie.vcf.gz -n sample -o sample.vcf.gz 2>log.txt &
 ```
 
 Please note that the sample specified by the `-n` parameter must exist in all VCF files. For example, if `-n` is set to `15`, the VCF header should include annotation information as follows:
